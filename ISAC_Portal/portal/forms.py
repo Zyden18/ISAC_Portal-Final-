@@ -192,6 +192,12 @@ class SignUpForm(forms.Form):
         widget=forms.PasswordInput(attrs={"placeholder": "••••••••", "class": "form-control", "autocomplete": "new-password"})
     )
 
+    def clean_student_no(self):
+        student_no = self.cleaned_data.get("student_no", "").strip()
+        if student_no and Profile.objects.filter(student_no__iexact=student_no).exists():
+            raise forms.ValidationError("This Student ID No. is already registered.")
+        return student_no
+
     def clean_username(self):
         username = self.cleaned_data.get("username", "").strip()
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{2,29}", username):

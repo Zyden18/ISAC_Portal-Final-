@@ -76,6 +76,9 @@ def digital_id(request):
     import qrcode
     from base64 import b64encode
     p=current_profile(request)
+    if not p:
+        messages.error(request, "Your account does not have a portal profile.")
+        return redirect("dashboard")
     qr=qrcode.make(str(p.qr_token))
     buf=io.BytesIO()
     qr.save(buf, format="PNG")
@@ -117,11 +120,17 @@ def event_calendar(request):
 @login_required
 def my_activities(request):
     p=current_profile(request)
+    if not p:
+        messages.error(request, "Your account does not have a portal profile.")
+        return redirect("dashboard")
     return render(request,"portal/activities.html",{"records":AttendanceRecord.objects.filter(student=p).select_related("event").order_by("-scanned_at")})
 
 @login_required
 def clearance(request):
     p=current_profile(request)
+    if not p:
+        messages.error(request, "Your account does not have a portal profile.")
+        return redirect("dashboard")
     records=ClearanceRecord.objects.filter(student=p).select_related("requirement").order_by("status", "requirement__name")
     workflow = ("pending", "submitted", "completed", "approved")
     for record in records:
